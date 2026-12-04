@@ -1,0 +1,7 @@
+_site/
+__pycache__/
+*.pyc
+.env
+data/raw/
+data/fetch.log
+data/check.log

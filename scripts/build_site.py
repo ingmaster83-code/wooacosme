@@ -157,6 +157,8 @@ def hubs_country():
 def fpath(c): return "/functional/company/%s/" % c["s"]
 FUN_PAGES = [c for c in FUN if c["cnt"] >= 3]
 FSET = {c["q"] for c in FUN_PAGES}
+NAMECNT = collections.Counter(c["n"] for c in FUN_PAGES)
+def cdisp(c): return c["n"] + (" (업체번호 %s)" % c["q"][-4:] if NAMECNT[c["n"]] > 1 else "")
 def eff_txt(e): return ", ".join(EFF[c] for c in e) or "-"
 
 def page_company(c):
@@ -166,11 +168,11 @@ def page_company(c):
     rows = [[esc(it[0]), "%s.%s.%s" % (it[1][:4], it[1][4:6], it[1][6:8]) if len(it[1]) == 8 else "-", eff_txt(it[2]), " ".join(v for v in (("SPF" + it[3]) if it[3] else "", it[4]) if v) or "-", esc(it[5]) + ((" · " + esc(it[6])) if it[6] else "")] for it in c["i"]]
     lead = (f"<p class=\"lead\"><b>{esc(c['n'])}</b>이(가) 식약처에 보고한 기능성화장품은 <b>{c['cnt']:,}개</b>입니다"
             f"(최근 보고 {latest[:4]}년 {latest[4:6]}월). 효능별로는 " + (", ".join("%s %s개" % (EFF[k], "{:,}".format(v)) for k, v in cnt.most_common()) or "보고된 효능 정보 없음") + f"입니다{' (최근 300개 기준)' if c['cnt'] > 300 else ''}.</p>")
-    body = f"""<div class="page-head"><h1>{esc(c['n'])} 기능성화장품 목록</h1><p>식약처 기능성화장품 보고품목 {c['cnt']:,}개</p></div>{lead}{ad()}
+    body = f"""<div class="page-head"><h1>{esc(cdisp(c))} 기능성화장품 목록</h1><p>식약처 기능성화장품 보고품목 {c['cnt']:,}개</p></div>{lead}{ad()}
 {table(["제품명", "보고일", "효능", "SPF·PA", "구분"], rows)}
 <p class="note">기능성화장품 보고품목은 미백·주름 개선·자외선 차단 등 고시된 기준에 맞춰 식약처에 보고한 제품입니다. 취하·취소된 품목은 제외했습니다.</p>
 {chips([("기능성화장품 전체", "/functional/"), ("미백", "/functional/미백/"), ("주름 개선", "/functional/주름-개선/"), ("자외선 차단", "/functional/자외선-차단/"), ("염모·탈색", "/functional/염모·탈색/")])}"""
-    write(path, layout(path, f"{c['n']} 기능성화장품 목록 — 보고품목 {c['cnt']:,}개", f"{c['n']}이(가) 식약처에 보고한 기능성화장품 {c['cnt']:,}개(미백·주름·자외선 차단)와 보고일·SPF.", body, None,
+    write(path, layout(path, f"{cdisp(c)} 기능성화장품 목록 — 보고품목 {c['cnt']:,}개", f"{c['n']}이(가) 식약처에 보고한 기능성화장품 {c['cnt']:,}개(미백·주름·자외선 차단)와 보고일·SPF.", body, None,
                        [("홈", "/"), ("기능성화장품", "/functional/"), (c["n"], path)]), "0.5")
 
 def hubs_functional():
